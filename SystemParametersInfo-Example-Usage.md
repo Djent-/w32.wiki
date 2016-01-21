@@ -63,3 +63,14 @@ fmt.Printf("SPI_SETDESKWALLPAPER success: %t : ", success)
 fmt.Printf("%s\n", w32.UTF16PtrToString(filenameutf16))
 ```
 
+In the above code, we:
+- declare and initialize a variable named `filename` to the string `"C:\\Users\\Owner\\Desktop\\coolwallpaper.jpg"`
+- use the function `UTF16PtrFromString` from the `syscall` package to get a pointer to `filename`
+- execute `w32.SystemParametersInfo` passing:
+  - `w32.SPI_SETDESKWALLPAPER` is the `uiAction`
+  - `0` is the `uiParam` as `SPI_SETDESKWALLPAPER` does not use `uiParam` at all
+  - `unsafe.Pointer(filenameutf16)` as the `pvParam`, a pointer to a properly escaped string
+  - `w32.SPIF_SENDCHANGE&w32.SPIF_UPDATEINI` uses the arithmatic and operator to send the change and update the ini to produce a live result of the desktop wallpaper changing. I've included in the w32 defined constants `SPIF_UPDATEANDSENDINI` which is a shorthand for this common value.
+- print out whether our test was a success
+
+Note: if `SPI_SETDESKWALLAPER` results in failure, the current wallpaper will be unset!
